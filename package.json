@@ -24,7 +24,7 @@
     "serve:pvp": "npm run build && node server/index.js"
   },
   "devDependencies": {
-    "@playwright/test": "^1.60.0",
+    "@playwright/test": "^1.66.1",
     "vite": "^8.0.10"
   },
   "dependencies": {

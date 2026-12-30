@@ -136,8 +136,8 @@ export function createFormationPresetController({
     if (!input) return false
     const index = Number(input.dataset.playerName)
     playerNames[index] = normalizePlayerName(input.value) || defaultPlayerName(index)
+    // No re-render here: change fires while the next click is still going on, and replacing the clicked button would lose it.
     input.value = playerNames[index]
-    renderManager()
     return true
   }
 

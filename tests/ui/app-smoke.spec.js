@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
 
+import { CURRENT_CHANGELOG_VERSION } from '../../src/ui/changelog.js'
+
+const currentChangelog = String(CURRENT_CHANGELOG_VERSION)
+
 test.beforeEach(async ({ page }, testInfo) => {
   if (testInfo.title.includes('first visit')) return
-  await page.addInitScript(() => {
+  await page.addInitScript((seenVersion) => {
     window.localStorage.setItem('juggerTopDown.playerName', 'Testspieler')
-    window.localStorage.setItem('juggerTopDown.seenChangelogVersion', '1')
-  })
+    window.localStorage.setItem('juggerTopDown.seenChangelogVersion', seenVersion)
+  }, currentChangelog)
 })
 
 async function startBotGame(page) {
@@ -28,7 +32,7 @@ test.describe('main navigation', () => {
     const storedName = await page.evaluate(() => window.localStorage.getItem('juggerTopDown.playerName'))
     expect(storedName).toBe('Ada')
     const seenChangelog = await page.evaluate(() => window.localStorage.getItem('juggerTopDown.seenChangelogVersion'))
-    expect(seenChangelog).toBe('1')
+    expect(seenChangelog).toBe(currentChangelog)
   })
 
   test('shows menu actions, theme switcher, docs and changelog', async ({ page }) => {
@@ -60,7 +64,7 @@ test.describe('main navigation', () => {
     await page.locator('#changelog-modal-close').click()
     await expect(page.locator('#changelog-modal')).toBeHidden()
     const seenChangelog = await page.evaluate(() => window.localStorage.getItem('juggerTopDown.seenChangelogVersion'))
-    expect(seenChangelog).toBe('1')
+    expect(seenChangelog).toBe(currentChangelog)
   })
 
   test('opens create and join PvP modals', async ({ page }) => {
@@ -90,7 +94,8 @@ test.describe('main navigation', () => {
     await expect(page.locator('#formation-manager-formation input[data-player-name="1"]')).toHaveValue('Ada')
     const playerCard = page.locator('#formation-manager-formation details[data-player-card][data-player="1"]')
     await expect(playerCard.locator('summary small')).toContainText(/Skillen|Skills/)
-    await playerCard.locator('summary').click()
+    // The middle of the summary is the name field, the skill badge is what opens the card.
+    await playerCard.locator('summary small').click()
     await expect(playerCard).toHaveAttribute('open', '')
     await expect(playerCard.locator('.stat-stack')).toBeVisible()
     await expect(playerCard.locator('.stat-control')).toHaveCount(3)
